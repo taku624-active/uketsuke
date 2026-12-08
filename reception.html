@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="受付">
+<meta name="theme-color" content="#2f6f5e">
+<title>受付 ― アクティブライフ花田</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(ellipse at top,#fffaf0 0%,#fbefdc 55%,#f3dfc3 100%);color:#4a3b2c;font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.hidden{display:none!important}
+/* 設定・開始 */
+.panel{margin:auto;width:min(92vw,520px);background:#fff;border-radius:28px;padding:26px 24px;box-shadow:0 20px 50px rgba(107,63,23,.18);max-height:92vh;overflow:auto}
+.panel h1{margin:0 0 4px;font-size:26px;color:#8a5a2b;text-align:center}
+.panel .sub{text-align:center;color:#9a7b5c;font-size:14px;margin:0 0 16px}
+label.f{display:block;margin-bottom:14px}
+label.f>span{display:block;font-size:14px;color:#8a6a4a;font-weight:700;margin-bottom:4px}
+input[type=text],input[type=password],select{width:100%;padding:12px 14px;border:2px solid #ead7bd;border-radius:14px;font-size:17px;background:#fffdf8;color:#3b2a1a;min-height:50px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:90px;border:2px solid #ead7bd;background:#fffdf8;border-radius:14px;padding:10px 8px;font-weight:700;color:#8a6a4a;cursor:pointer}
+.seg button.on{background:#2f6f5e;border-color:#2f6f5e;color:#fff}
+.big{display:block;width:100%;border:none;border-radius:99px;background:#d9822b;color:#fff;font-size:22px;font-weight:700;padding:16px;margin-top:10px;cursor:pointer}
+.big:disabled{opacity:.5}
+.link{background:none;border:none;color:#9a7b5c;text-decoration:underline;cursor:pointer;font-size:14px;margin-top:12px}
+.msg{font-size:14px;color:#b4473a;text-align:center;min-height:20px;margin-top:8px}
+/* 受付中 */
+.top{display:flex;align-items:center;gap:12px;padding:12px 18px}
+.grp{font-size:clamp(17px,2.4vw,24px);font-weight:700;color:#8a5a2b;letter-spacing:.06em}
+.ev{font-size:13px;color:#9a7b5c}
+.clock{margin-left:auto;text-align:right;font-weight:700;color:#8a5a2b;line-height:1.1}
+.clock b{font-size:clamp(26px,4vw,40px)}
+.main{flex:1;display:flex;align-items:center;justify-content:center;gap:4vw;padding:0 4vw;min-height:0}
+.wel{text-align:center;max-width:620px}
+.greet{font-size:clamp(28px,5vw,58px);font-weight:700;color:#6b3f17;margin:0;line-height:1.25}
+.hint{font-size:clamp(16px,2.2vw,24px);color:#8a6a4a;margin:12px 0 0;line-height:1.7}
+.cam{position:relative;width:min(40vw,420px);aspect-ratio:3/4;border-radius:28px;overflow:hidden;background:#3b2d20;box-shadow:0 12px 34px rgba(80,50,20,.25);border:6px solid #fff;flex:none}
+.cam video{width:100%;height:100%;object-fit:cover}
+.cam.mirror video{transform:scaleX(-1)}
+.cam .frame{position:absolute;left:14%;right:14%;top:22%;bottom:22%;border:4px dashed rgba(255,255,255,.95);border-radius:22px;animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{50%{border-color:rgba(255,220,150,.95);transform:scale(1.03)}}
+.cam .lbl{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.7);font-size:16px}
+.cam .err{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;padding:20px;font-size:15px;background:rgba(0,0,0,.55)}
+.bottom{display:flex;align-items:center;gap:10px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.75);border-radius:16px;padding:6px 14px;font-weight:700;color:#6b4a2b;font-size:15px}
+.stat b{font-size:24px;color:#2f6f5e;margin:0 3px}
+.modes{display:flex;background:rgba(255,255,255,.75);border-radius:99px;padding:4px;margin-left:auto}
+.modes button{border:none;background:transparent;border-radius:99px;padding:8px 14px;font-weight:700;color:#8a6a4a;cursor:pointer}
+.modes button.on{background:#2f6f5e;color:#fff}
+.sbtn{border:none;background:rgba(255,255,255,.7);border-radius:99px;padding:8px 14px;color:#8a6a4a;cursor:pointer;font-weight:700}
+.recent{display:flex;gap:6px;flex-wrap:wrap;font-size:14px;color:#7a5a3a;width:100%}
+.recent span{background:rgba(255,255,255,.6);border-radius:99px;padding:3px 10px}
+.deco{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.deco i{position:absolute;top:-10%;font-style:normal;opacity:.5;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(120vh) rotate(360deg)}}
+.screen>*{position:relative;z-index:1}
+/* 結果カード */
+.card{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(251,239,220,.88);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:20;animation:fade .2s ease;padding:16px}
+.card .in{background:#fff;border-radius:36px;padding:clamp(22px,4vw,44px) clamp(24px,6vw,70px);text-align:center;box-shadow:0 24px 60px rgba(107,63,23,.25);max-width:92vw;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+.card .ico{font-size:clamp(52px,9vw,90px);line-height:1}
+.card .t1{font-size:clamp(21px,3.4vw,32px);font-weight:700;color:#8a5a2b;margin-top:8px}
+.card .kana{font-size:clamp(15px,2.2vw,22px);color:#9a7b5c;margin-top:8px}
+.card .nm{font-size:clamp(40px,9vw,92px);font-weight:700;color:#3b2a1a;line-height:1.15;word-break:keep-all}
+.card .nm small{font-size:.42em;margin-left:.2em}
+.card .t2{font-size:clamp(17px,2.6vw,26px);color:#6b4a2b;margin-top:12px;line-height:1.6}
+.card .tm{display:inline-block;margin-top:14px;background:#f6efe2;border-radius:99px;padding:5px 18px;color:#8a6a4a;font-size:clamp(14px,2vw,19px)}
+.card.c-in .in{border-top:10px solid #2f6f5e}.card.c-out .in{border-top:10px solid #d9822b}.card.c-ng .in{border-top:10px solid #b4473a}.card.c-info .in{border-top:10px solid #c9a46e}
+.spin{width:54px;height:54px;border:6px solid #f1e2cc;border-top-color:#d9822b;border-radius:50%;animation:sp 1s linear infinite;margin:0 auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes fade{from{opacity:0}}@keyframes pop{from{transform:scale(.7);opacity:0}}
+.burst{position:fixed;font-size:34px;pointer-events:none;animation:burst 1.4s ease-out forwards;z-index:21;left:50%;top:45%}
+@keyframes burst{to{transform:translate(var(--dx),var(--dy)) rotate(200deg);opacity:0}}
+.pad{display:grid;grid-template-columns:repeat(3,min(22vw,90px));gap:10px;justify-content:center;margin-top:8px}
+.pad button{height:min(17vw,74px);border-radius:18px;border:2px solid #e7c79d;background:#fff;color:#6b3f17;font-size:28px;font-weight:700;cursor:pointer}
+.pad button.ok{background:#2f6f5e;color:#fff;border-color:#2f6f5e}
+@media(max-width:760px),(orientation:portrait){
+  .main{flex-direction:column;gap:14px;padding-top:4px}
+  .cam{width:min(78vw,380px);aspect-ratio:1}
+  .greet{font-size:clamp(24px,7vw,40px)}.hint{font-size:clamp(14px,4vw,19px);margin-top:6px}
+  .recent{display:none}.modes{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="deco" id="deco"></div>
+
+<!-- 初回設定 -->
+<div class="screen hidden" id="scSetup"><div class="panel">
+  <h1>🌸 受付ページの設定</h1>
+  <p class="sub">最初の1回だけ。Apps Script で用意した2つを入力します。</p>
+  <label class="f"><span>受付用アドレス(…/exec で終わるもの)</span><input type="text" id="inUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  <label class="f"><span>合言葉</span><input type="password" id="inTok" placeholder="実行ログに出た合言葉" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  <button class="big" id="btnSave">確認して保存</button>
+  <div class="msg" id="setupMsg"></div>
+</div></div>
+
+<!-- 開始前 -->
+<div class="screen hidden" id="scStart"><div class="panel">
+  <h1 id="stGroup">🌸 受付</h1>
+  <p class="sub">名札のQRコードをカメラにかざすだけで受付します</p>
+  <label class="f"><span>受付をする活動</span><select id="selEv"></select></label>
+  <label class="f"><span>使うカメラ</span><div class="seg" id="segCam"><button data-v="user">画面側(スタンドに立てる)</button><button data-v="environment">裏側(手で持つ)</button></div></label>
+  <label class="f"><span>受付のしかた</span><div class="seg" id="segMode"><button data-v="auto">おまかせ</button><button data-v="in">出席だけ</button><button data-v="out">退席だけ</button></div></label>
+  <label class="f"><span>声でごあいさつ</span><div class="seg" id="segVoice"><button data-v="1">する</button><button data-v="0">しない</button></div></label>
+  <button class="big" id="btnStart">🌸 受付を始める</button>
+  <div class="msg" id="startMsg"></div>
+  <div style="text-align:center"><button class="link" id="btnReset">受付用アドレス・合言葉を入れ直す</button></div>
+</div></div>
+
+<!-- 受付中 -->
+<div class="screen hidden" id="scKiosk">
+  <div class="top"><div><div class="grp" id="kGroup"></div><div class="ev" id="kEv"></div></div><div class="clock"><div id="kDate" style="font-size:14px"></div><b id="kTime"></b></div></div>
+  <div class="main">
+    <div class="wel"><p class="greet" id="kGreet"></p><p class="hint" id="kHint"></p></div>
+    <div class="cam" id="cam"><video id="vid" playsinline muted autoplay></video><div class="frame"></div><div class="lbl">この枠に名札のQRコードを</div><div class="err hidden" id="camErr"></div></div>
+  </div>
+  <div class="bottom">
+    <div class="stat">ご来場<b id="kIn">0</b>名</div><div class="stat">お帰り<b id="kOut">0</b>名</div>
+    <div class="modes" id="kModes"><button data-v="auto">おまかせ</button><button data-v="in">出席</button><button data-v="out">退席</button></div>
+    <button class="sbtn" id="kNum">🔢 番号</button><button class="sbtn" id="kStop">終わる</button>
+    <div class="recent" id="kRecent"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS="alh-reception-v1";
+let cfg={url:"",t:"",cam:"user",mode:"auto",voice:"1",event:""};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){}
+function save(){try{localStorage.setItem(LS,JSON.stringify(cfg))}catch(e){}}
+// アドレスの後ろ(#u=…&t=…)からも設定できる
+(function(){const h=new URLSearchParams(location.hash.slice(1));if(h.get("u")&&h.get("t")){cfg.url=h.get("u");cfg.t=h.get("t");save();history.replaceState(null,"",location.pathname)}})();
+
+/* ---- 通信(JSONP) ---- */
+let cbN=0;
+function api(params,timeout){return new Promise((res,rej)=>{
+  const name="__alhcb"+(++cbN)+"_"+Date.now();const s=document.createElement("script");let done=false;
+  const end=()=>{done=true;try{delete window[name]}catch(e){window[name]=undefined}s.remove();clearTimeout(tm)};
+  window[name]=d=>{if(done)return;end();res(d)};
+  const q=new URLSearchParams(Object.assign({},params,{t:cfg.t,callback:name,_:Date.now()}));
+  s.src=cfg.url+(cfg.url.includes("?")?"&":"?")+q.toString();
+  s.onerror=()=>{if(done)return;end();rej(new Error("network"))};
+  const tm=setTimeout(()=>{if(done)return;end();rej(new Error("timeout"))},timeout||20000);
+  document.head.appendChild(s)})}
+
+/* ---- 画面切り替え ---- */
+function show(id){["scSetup","scStart","scKiosk"].forEach(x=>$("#"+x).classList.toggle("hidden",x!==id))}
+function segInit(el,key,cb){el.querySelectorAll("button").forEach(b=>{b.classList.toggle("on",b.dataset.v===cfg[key]);b.onclick=()=>{cfg[key]=b.dataset.v;save();el.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));if(cb)cb()}})}
+let events=[],group="";
+const WD=["日","月","火","水","木","金","土"];
+function fmtDate(s){const [y,m,d]=s.split("-").map(Number);const dt=new Date(y,m-1,d);return m+"月"+d+"日("+WD[dt.getDay()]+")"}
+async function loadEvents(){
+  const r=await api({api:"events"});
+  if(!r||!r.ok)throw new Error(r&&r.error==="token"?"token":"api");
+  events=r.events||[];group=r.group||"アクティブライフ花田";
+  $("#stGroup").textContent="🌸 "+group+" 受付";
+  const sel=$("#selEv");
+  if(!events.length){sel.innerHTML='<option value="">(活動の予定がありません)</option>';$("#startMsg").textContent="アプリの「年間予定」に今日の活動を登録してください";return}
+  sel.innerHTML=events.map(e=>`<option value="${esc(e.id)}">${e.date===r.today?"【今日】":""}${esc(fmtDate(e.date))} ${esc(e.start)} ${esc(e.title)}</option>`).join("");
+  const todays=events.filter(e=>e.date===r.today);
+  sel.value=(events.find(e=>e.id===cfg.event&&e.date>=r.today)||todays[0]||events.find(e=>e.date>=r.today)||events[events.length-1]).id;
+  $("#startMsg").textContent=todays.length?"":"今日の活動が登録されていません。アプリの「年間予定」で登録できます";
+}
+async function toStart(){
+  show("scStart");$("#startMsg").textContent="読み込み中…";$("#btnStart").disabled=true;
+  segInit($("#segCam"),"cam");segInit($("#segMode"),"mode");segInit($("#segVoice"),"voice");
+  try{await loadEvents();$("#btnStart").disabled=!events.length;if($("#startMsg").textContent==="読み込み中…")$("#startMsg").textContent=""}
+  catch(e){$("#startMsg").textContent=e.message==="token"?"合言葉が違います。入れ直してください":"つながりませんでした。インターネットと受付用アドレスを確認してください";
+    if(e.message==="token")setTimeout(()=>toSetup(),1500)}
+}
+function toSetup(){show("scSetup");$("#inUrl").value=cfg.url||"";$("#inTok").value=cfg.t||""}
+$("#btnSave").onclick=async()=>{
+  const u=$("#inUrl").value.trim(),t=$("#inTok").value.trim();
+  if(!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec/.test(u)){$("#setupMsg").textContent="受付用アドレスは「https://script.google.com/」で始まり「/exec」で終わるものです";return}
+  if(t.length<10){$("#setupMsg").textContent="合言葉を入れてください";return}
+  cfg.url=u.replace(/\?.*$/,"");cfg.t=t;$("#setupMsg").textContent="確認中…";$("#btnSave").disabled=true;
+  try{const r=await api({api:"events"});if(r&&r.ok){save();$("#setupMsg").textContent="";toStart()}else $("#setupMsg").textContent=r&&r.error==="token"?"合言葉が違います":"受付用アドレスの設定を確認してください"}
+  catch(e){$("#setupMsg").textContent="つながりませんでした。アドレスが正しいか、受付用のデプロイが「全員」になっているか確認してください"}
+  $("#btnSave").disabled=false};
+$("#btnReset").onclick=toSetup;
+
+/* ---- 受付中 ---- */
+let ev=null,stream=null,raf=null,busy=false,last={code:"",t:0},recent=[],cardTimer=null,statTimer=null,clockTimer=null,wakeLock=null,audioCtx=null,checking=false;
+const greetWord=()=>{const h=new Date().getHours();return h<10?"おはようございます":h<17?"こんにちは":"こんばんは"};
+const deco=()=>{const m=new Date().getMonth()+1;return m>=3&&m<=4?["🌸","🌸","🌷"]:m===5?["🍃","🌿","🍀"]:m===6?["💠","🌂","🐌"]:m>=7&&m<=8?["🌻","🎐","✨"]:m>=9&&m<=11?["🍁","🍂","🍁"]:["❄","⛄","✨"]};
+function hm(ms){const d=new Date(ms);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
+function setHint(){$("#kHint").innerHTML={auto:"ようこそお越しくださいました。<br>お帰りの際も、もう一度かざしてください。",in:"ようこそお越しくださいました。<br>本日もどうぞよろしくお願いいたします。",out:"本日もありがとうございました。<br>お帰りの方は名札をかざしてください。"}[cfg.mode]}
+function chime(type){try{if(!audioCtx)return;const notes=type==="out"?[784,659,523]:type==="ng"?[330,262]:[523,659,784];
+  notes.forEach((f,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="sine";o.frequency.value=f;const t0=audioCtx.currentTime+i*.13;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.2,t0+.02);g.gain.exponentialRampToValueAtTime(.001,t0+.5);o.connect(g);g.connect(audioCtx.destination);o.start(t0);o.stop(t0+.55)})}catch(e){}}
+function speak(text){if(cfg.voice!=="1")return;try{const u=new SpeechSynthesisUtterance(text);u.lang="ja-JP";u.rate=.92;u.pitch=1.1;const vs=speechSynthesis.getVoices().filter(v=>/ja/i.test(v.lang));if(vs[0])u.voice=vs.find(v=>/kyoko|otoya|haruka|nanami|O-ren/i.test(v.name))||vs[0];speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function burst(em){for(let i=0;i<16;i++){const b=document.createElement("div");b.className="burst";b.textContent=em[i%em.length];const a=Math.random()*Math.PI*2,d=160+Math.random()*240;b.style.setProperty("--dx",Math.cos(a)*d+"px");b.style.setProperty("--dy",Math.sin(a)*d+"px");document.body.appendChild(b);setTimeout(()=>b.remove(),1500)}}
+function card(cls,html,ms){closeCard();const c=document.createElement("div");c.className="card "+cls;c.id="card";c.innerHTML=`<div class="in">${html}</div>`;c.onclick=e=>{if(!e.target.closest("button"))closeCard()};document.body.appendChild(c);if(ms)cardTimer=setTimeout(closeCard,ms);return c}
+function closeCard(){clearTimeout(cardTimer);const c=$("#card");if(c)c.remove()}
+function setCounts(c){if(!c)return;$("#kIn").textContent=c.inN;$("#kOut").textContent=c.outN}
+function addRecent(name,type){recent.unshift({name,type,t:hm(Date.now())});recent=recent.slice(0,5);$("#kRecent").innerHTML=recent.map(r=>`<span>${r.type==="out"?"👋":"🌸"} ${esc(r.name)}さん ${r.t}</span>`).join("")}
+
+async function startKiosk(){
+  ev=events.find(e=>e.id===$("#selEv").value);if(!ev)return;cfg.event=ev.id;save();
+  try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();await audioCtx.resume()}catch(e){}
+  try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}catch(e){}
+  show("scKiosk");$("#kGroup").textContent=group;$("#kEv").textContent=fmtDate(ev.date)+" "+ev.title+(ev.place?" ／ "+ev.place:"");
+  $("#deco").innerHTML=[...Array(9)].map((_,i)=>`<i style="left:${(i*11+Math.random()*8).toFixed(1)}%;font-size:${18+Math.random()*14|0}px;animation-duration:${14+Math.random()*12|0}s;animation-delay:-${Math.random()*20|0}s">${deco()[i%3]}</i>`).join("");
+  const tick=()=>{const d=new Date();$("#kTime").textContent=hm(d.getTime());$("#kDate").textContent=(d.getMonth()+1)+"月"+d.getDate()+"日("+WD[d.getDay()]+")";$("#kGreet").textContent=greetWord()};tick();clockTimer=setInterval(tick,10000);
+  $("#kModes").querySelectorAll("button").forEach(b=>{b.classList.toggle("on",b.dataset.v===cfg.mode);b.onclick=()=>{cfg.mode=b.dataset.v;save();$("#kModes").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));setHint()}});setHint();
+  refreshStats();statTimer=setInterval(refreshStats,30000);
+  try{if(navigator.wakeLock)wakeLock=await navigator.wakeLock.request("screen")}catch(e){}
+  await startCamera();
+}
+async function refreshStats(){try{const r=await api({api:"stats",event:ev.id},15000);if(r&&r.ok)setCounts(r.counts)}catch(e){}}
+async function startCamera(){
+  const err=$("#camErr");err.classList.add("hidden");$("#cam").classList.toggle("mirror",cfg.cam==="user");
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){err.textContent="このブラウザではカメラが使えません。iPhoneはSafari、AndroidはChromeで開いてください。";err.classList.remove("hidden");return}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:cfg.cam,width:{ideal:1280},height:{ideal:720}},audio:false})}
+  catch(e){err.innerHTML="カメラを使えませんでした。<br>「カメラへのアクセス」を許可してください。<br><small>("+esc(e.name||e.message)+")</small>";err.classList.remove("hidden");return}
+  const v=$("#vid");v.srcObject=stream;try{await v.play()}catch(e){}
+  let detector=null;
+  if("BarcodeDetector" in window){try{const f=await BarcodeDetector.getSupportedFormats();if(f.includes("qr_code"))detector=new BarcodeDetector({formats:["qr_code"]})}catch(e){}}
+  if(!detector){try{await loadScript(["https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js","https://unpkg.com/jsqr@1.4.0/dist/jsQR.js"],()=>window.jsQR)}catch(e){err.textContent="読み取りの部品を読み込めませんでした。インターネットを確認してください。";err.classList.remove("hidden");return}}
+  const cv=document.createElement("canvas"),ctx=cv.getContext("2d",{willReadFrequently:true});let lastT=0,flip=0;
+  const loop=async t=>{raf=requestAnimationFrame(loop);if(busy||checking||$("#card")||t-lastT<180||!v.videoWidth)return;lastT=t;busy=true;
+    try{let code=null;
+      if(detector){const r=await detector.detect(v);if(r&&r[0])code=r[0].rawValue}
+      else{const vw=v.videoWidth,vh=v.videoHeight;flip=(flip+1)%2;
+        // 交互に「全体」と「中央を拡大」を調べる
+        let sx=0,sy=0,sw=vw,sh=vh;if(flip===1){sw=vw*.6;sh=vh*.6;sx=(vw-sw)/2;sy=(vh-sh)/2}
+        const sc=Math.min(1,640/Math.max(sw,sh));cv.width=Math.round(sw*sc);cv.height=Math.round(sh*sc);ctx.drawImage(v,sx,sy,sw,sh,0,0,cv.width,cv.height);
+        const d=ctx.getImageData(0,0,cv.width,cv.height);const r=jsQR(d.data,d.width,d.height,{inversionAttempts:"attemptBoth"});if(r&&r.data)code=r.data}
+      if(code)onCode(code)}catch(e){}
+    busy=false};
+  raf=requestAnimationFrame(loop);
+}
+function loadScript(urls,test){return new Promise((res,rej)=>{let i=0;const next=()=>{if(test())return res();if(i>=urls.length)return rej(new Error("lib"));const s=document.createElement("script");s.src=urls[i++];s.onload=()=>test()?res():next();s.onerror=next;document.head.appendChild(s)};next()})}
+function stopKiosk(){cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;clearInterval(statTimer);clearInterval(clockTimer);try{wakeLock&&wakeLock.release()}catch(e){}closeCard();$("#deco").innerHTML="";toStart()}
+$("#kStop").onclick=()=>{const c=card("c-info",`<div class="t1">受付を終わりますか?</div><div style="display:flex;gap:12px;justify-content:center;margin-top:18px"><button class="sbtn" id="cNo" style="font-size:18px;padding:12px 22px">つづける</button><button class="sbtn" id="cYes" style="font-size:18px;padding:12px 22px;background:#b4473a;color:#fff">終わる</button></div>`);
+  c.querySelector("#cNo").onclick=closeCard;c.querySelector("#cYes").onclick=stopKiosk};
+$("#kNum").onclick=()=>{let v="";const c=card("c-info",`<div class="t1">会員番号を入れてください</div><div id="npv" style="font-size:50px;font-weight:700;min-height:66px;letter-spacing:.1em;color:#3b2a1a">&nbsp;</div>
+  <div class="pad">${["1","2","3","4","5","6","7","8","9","消","0","OK"].map(k=>`<button data-k="${k}" class="${k==="OK"?"ok":""}">${k}</button>`).join("")}</div><button class="link" data-k="閉">やめる</button>`);
+  c.addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;e.stopPropagation();const k=b.dataset.k;
+    if(k==="閉"){closeCard();return}if(k==="消")v=v.slice(0,-1);else if(k==="OK"){if(v){closeCard();last.code="";onCode(v)}return}else if(v.length<6)v+=k;c.querySelector("#npv").innerHTML=v||"&nbsp;"})};
+
+async function onCode(raw){
+  const code=String(raw).trim();const now=Date.now();if(code===last.code&&now-last.t<6000)return;last={code,t:now};
+  checking=true;card("c-info",`<div class="spin"></div><div class="t2">確認しています…</div>`,0);
+  let r;try{r=await api({api:"checkin",event:ev.id,code,mode:cfg.mode},20000)}
+  catch(e){checking=false;chime("ng");card("c-ng",`<div class="ico">📶</div><div class="t1">通信できませんでした</div><div class="t2">もう一度かざしてください</div>`,4000);last.code="";return}
+  checking=false;
+  if(!r||!r.ok){chime("ng");card("c-ng",`<div class="ico">🙇</div><div class="t1">受付できませんでした</div><div class="t2">係の者にお声がけください<br><small style="color:#aaa">${esc(r&&r.error||"")}</small></div>`,5000);return}
+  setCounts(r.counts);
+  const call=(r.kana||r.name||"").replace(/\s+/g,"");const nm=`${r.kana?`<div class="kana">${esc(r.kana)}</div>`:""}<div class="nm">${esc(r.name)}<small>さん</small></div>`;
+  if(r.type==="notfound"){chime("ng");card("c-ng",`<div class="ico">🙇</div><div class="t1">名札を確認できませんでした</div><div class="t2">恐れ入りますが、係の者にお声がけください</div>`,4500);speak("恐れ入りますが、係の者にお声がけください");return}
+  if(r.type==="in"){chime("in");burst(deco().concat(["✨","💐"]));card("c-in",`<div class="ico">🌸</div><div class="t1">${greetWord()}!ようこそ</div>${nm}<div class="t2">本日もどうぞよろしくお願いいたします</div><div class="tm">ご来場 ${hm(r.inAt||Date.now())}</div>`,5000);speak(call+"さん、"+greetWord()+"。ようこそ。");addRecent(r.name,"in");return}
+  if(r.type==="out"){chime("out");burst(["👋","💛","✨"]);const stay=r.prevIn?Math.round((Date.now()-r.prevIn)/60000):null;
+    card("c-out",`<div class="ico">🙇‍♀️</div><div class="t1">本日もありがとうございました</div>${nm}<div class="t2">お気をつけてお帰りください</div><div class="tm">${r.prevIn?"ご来場 "+hm(r.prevIn)+" → ":""}お帰り ${hm(r.outAt||Date.now())}${stay&&stay>0?`(${stay>=60?Math.floor(stay/60)+"時間":""}${stay%60}分)`:""}</div>`,5000);speak(call+"さん、ありがとうございました。お気をつけてお帰りください。");addRecent(r.name,"out");return}
+  if(r.type==="again"){chime("in");card("c-in",`<div class="ico">😊</div><div class="t1">おかえりなさい</div>${nm}<div class="t2">もう一度受付しました</div>`,4000);speak(call+"さん、おかえりなさい。");addRecent(r.name,"in");return}
+  chime("in");card("c-info",`<div class="ico">😊</div><div class="t1">受付はお済みです</div>${nm}<div class="t2">どうぞごゆっくりお過ごしください</div>${r.inAt?`<div class="tm">ご来場 ${hm(r.inAt)}</div>`:""}`,3500);
+}
+$("#btnStart").onclick=startKiosk;
+/* 外付けQRリーダー(Bluetooth・USB)にも対応:キー入力を受け取る */
+let kb="",kbT=0;
+document.addEventListener("keydown",e=>{if($("#scKiosk").classList.contains("hidden"))return;if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  const n=Date.now();if(n-kbT>3000)kb="";kbT=n;
+  if(e.key==="Enter"){e.preventDefault();const v=kb;kb="";if(v.trim()&&!checking){last.code="";onCode(v)}return}
+  if(e.key&&e.key.length===1){kb+=e.key;e.preventDefault()}},true);
+document.addEventListener("visibilitychange",async()=>{if(!document.hidden&&ev&&!$("#scKiosk").classList.contains("hidden")){try{if(navigator.wakeLock)wakeLock=await navigator.wakeLock.request("screen")}catch(e){}refreshStats()}});
+if(cfg.url&&cfg.t)toStart();else toSetup();
+})();
+</script>
+</body>
+</html>
